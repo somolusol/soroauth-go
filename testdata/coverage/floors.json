@@ -111,6 +111,11 @@
       "measured": 28.5,
       "floor": 28.4,
       "reason": "the CHANGELOG gate: blocks a release when a feat/fix commit has no Unreleased entry. 28.5% is low for something with that authority -- most of the parsing and the pull-request fallback are untested -- and raising it is worth doing"
+    },
+    "github.com/soroauth/soroauth-go/scripts/cibudget": {
+      "measured": 80.95,
+      "floor": 80.9,
+      "reason": "the PR runtime budget gate: it computes the shared critical-path span, reports noise slack and headroom, and fails over the enforced ceiling; measured 80.95% on 2026-12-20 with go1.26.3"
     }
   },
   "excluded": {

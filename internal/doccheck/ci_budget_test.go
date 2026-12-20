@@ -12,9 +12,12 @@ import (
 )
 
 type runtimeBudget struct {
-	BudgetSeconds int64             `json:"budget_seconds"`
-	Included      []string          `json:"included"`
-	Excluded      map[string]string `json:"excluded"`
+	BudgetSeconds     int64             `json:"budget_seconds"`
+	NoiseSlackSeconds int64             `json:"noise_slack_seconds"`
+	Method            string            `json:"method"`
+	Measurement       string            `json:"measurement"`
+	Included          []string          `json:"included"`
+	Excluded          map[string]string `json:"excluded"`
 }
 
 func TestRuntimeBudgetClassifiesEveryWorkflow(t *testing.T) {
@@ -28,6 +31,15 @@ func TestRuntimeBudgetClassifiesEveryWorkflow(t *testing.T) {
 	}
 	if b.BudgetSeconds <= 0 {
 		t.Fatal("budget_seconds must be positive")
+	}
+	if b.NoiseSlackSeconds < 0 {
+		t.Fatal("noise_slack_seconds must not be negative")
+	}
+	if strings.TrimSpace(b.Method) == "" {
+		t.Fatal("method must state how the critical path is measured")
+	}
+	if strings.TrimSpace(b.Measurement) == "" {
+		t.Fatal("measurement must name the fresh measurement that set the budget")
 	}
 	classified := map[string]string{}
 	for _, name := range b.Included {

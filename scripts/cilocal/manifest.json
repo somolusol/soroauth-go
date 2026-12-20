@@ -28,6 +28,7 @@
     "release-python.yml",
     "release-jvm.yml",
     "rpc-drift.yml",
+    "terraform.yml",
     "wallet-conformance.yml",
     "ci-pre-release.yml",
     "branch-protection-drift.yml",
@@ -334,24 +335,10 @@
       ]
     },
     "ci-packaging.yml/homebrew": {
-      "requires": [
-        "go",
-        "brew"
-      ],
-      "os": [
-        "linux",
-        "darwin"
-      ]
+      "skip": "release-gated/scheduled packaging verification: installs the published formula from the latest GitHub release with Homebrew"
     },
     "ci-packaging.yml/nix": {
-      "requires": [
-        "nix",
-        "jq"
-      ],
-      "os": [
-        "linux",
-        "darwin"
-      ]
+      "skip": "release-gated/scheduled packaging verification: builds the published GitHub tag with the pinned Nix flake and nixpkgs"
     },
     "ci-sdk-main.yml/sdk-main": {
       "skip": "runs `go get github.com/stellar/go-stellar-sdk@main`, which rewrites go.mod and go.sum; run those steps by hand in a throwaway checkout"
@@ -528,6 +515,35 @@
         },
         "open drift issue on failure": {
           "skip": "opens a GitHub issue with the run's token"
+        }
+      }
+    },
+    "terraform.yml/validate": {
+      "requires": [],
+      "steps": {
+        "install terraform 1.9.8": {
+          "skip": "downloads a release archive from HashiCorp; the local runner stays offline"
+        },
+        "terraform init": {
+          "skip": "needs the terraform binary the skipped step installs"
+        },
+        "show pinned versions": {
+          "skip": "needs the terraform binary and initialized provider schema the skipped steps install"
+        },
+        "terraform validate": {
+          "skip": "needs the terraform binary the skipped step installs"
+        },
+        "terraform fmt check": {
+          "skip": "needs the terraform binary the skipped step installs"
+        },
+        "terraform plan offline": {
+          "skip": "needs the terraform binary and downloaded AWS provider; the local runner stays offline"
+        },
+        "negative control": {
+          "skip": "needs the terraform binary and initialized provider schema the skipped steps install"
+        },
+        "post summary": {
+          "skip": "writes to GITHUB_STEP_SUMMARY, which only exists on a runner"
         }
       }
     },
@@ -723,6 +739,12 @@
           "skip": "reads the report the skipped scan would have written"
         }
       }
+    },
+    "vulnerability-scan.yml/published-artifacts": {
+      "skip": "scans the published image, npm package and Go module, which only exist in their registries; it also files issues through the GitHub API"
+    },
+    "ci-packaging.yml/resolve": {
+      "skip": "release-gated/scheduled packaging verification: resolves the latest published GitHub release through the Actions API"
     }
   }
 }

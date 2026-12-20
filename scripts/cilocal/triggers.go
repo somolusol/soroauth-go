@@ -233,7 +233,7 @@ func (t Triggers) onlyLegitimateNonPREvents() bool {
 	scheduledOrTagged := false
 	for name, event := range t.Events {
 		switch name {
-		case "schedule", "release", "workflow_call":
+		case "schedule", "release", "workflow_call", "workflow_run":
 			scheduledOrTagged = true
 		case "workflow_dispatch":
 			continue

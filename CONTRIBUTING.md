@@ -405,6 +405,53 @@ Use the first column's SHA (for an _annotated_ tag, `git ls-remote` also prints
 a `refs/tags/v7^{}` line — use that dereferenced commit SHA, not the tag
 object's own SHA).
 
+### Dependabot update policy
+
+`.github/dependabot.yml` covers every dependency manifest in the repository: the
+root Go module and every nested module under `adapters/`, `examples/`,
+`integrations/`, `mutation/`, and `server/`; every `package.json` lockfile; the
+`e2e/contracts/` Cargo workspace root (which covers its member contracts) plus
+the other Rust crates; both Python projects; the JVM Maven project; and the
+GitHub Actions used by workflows. Dependabot does not discover nested Go modules
+or Cargo workspace members from the root, so a new module or package directory
+must be added to the config in the same PR that adds it.
+`TestDependabotCoversEveryManifestDirectory` in
+[`internal/doccheck/dependabot_test.go`](internal/doccheck/dependabot_test.go)
+fails on any uncovered or stale entry.
+
+Groups follow one rule at every ecosystem entry:
+
+- **Routine version updates are grouped per module/package directory.** Wildcard
+  groups carry `update-types: [minor, patch]` and `applies-to: version-updates`,
+  so major updates cannot hide inside a group.
+- **Major updates remain individual PRs and require human review.** Read the
+  changelog and the failing or changed checks before merging.
+- **Security updates are never grouped.** Every group is declared
+  `applies-to: version-updates`; advisory-driven security PRs arrive
+  individually with the GitHub security label and require human review of the
+  advisory and release notes. They are not auto-merged and are not swept into a
+  routine group.
+- **Grouped routine minor/patch updates may merge once all required checks are
+  green.** They are kept to one ecosystem and module per group because grouping
+  hides individual changelogs; if a group touches a protected path or changes
+  behavior a check cannot prove, split it or review it by hand. The repository
+  has no auto-merge enabled: a maintainer merges after green checks.
+- **Rust and Python reference pins are deliberate.** `@stellar/stellar-sdk` in
+  `testdata/gen` and `testdata/differential`, and `stellar-sdk` and `xdrlib3` in
+  `testdata/parity-python`, are ignored. A bump changes the reference
+  implementation used to prove byte parity, so it must update the pin,
+  generator/verifier constants, regenerated vectors or parity output, and
+  explain every changed byte in the commit body — never merge a Dependabot PR
+  for these dependencies.
+- **`github/codeql-action` is grouped as a version-only group.** Its `init` and
+  `analyze` steps must run the same release; Dependabot otherwise opens one PR
+  per action path and each PR leaves the workflow half-updated. The
+  `codeql-action` group moves the paths together in one version-update PR.
+  Security updates for the action remain ungrouped like every other security
+  update, so an advisory is individually visible and reviewed.
+  `TestDependabotGroupsRoutineUpdatesAndLeavesSecurityUngrouped` and
+  `TestDependabotGroupValidationRejectsUnsafeGroups` enforce these constraints.
+
 ## Editing a workflow
 
 Two things about `.github/workflows/*.yml` that are easy to get wrong, because

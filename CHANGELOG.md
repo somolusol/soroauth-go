@@ -8,6 +8,9 @@ this project adheres to
 
 ## [Unreleased]
 
+- Fix #807 and #810: clear Node and Rust gating advisories in the dependency
+  and supply-chain dependency gates. (#807, #810)
+
 - Make release builds reproducible and verify every published binary, wasm
   artifact and container image from its tag; regenerate golden vectors in
   release preflight; consolidate pull-request workflows into `ci.yml` and

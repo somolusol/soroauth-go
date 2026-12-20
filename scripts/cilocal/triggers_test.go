@@ -143,6 +143,12 @@ func TestCheckPullRequestWorkflows(t *testing.T) {
     - cron: '0 3 * * *'
   workflow_dispatch:
 `)
+	workflowRunOnly := parseTriggerWorkflow(t, "after-ci.yml", `on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  workflow_dispatch:
+`)
 	manualOnly := parseTriggerWorkflow(t, "manual.yml", "on: workflow_dispatch\n")
 	branchFiltered := parseTriggerWorkflow(t, "branched.yml", `on:
   pull_request:
@@ -163,7 +169,7 @@ func TestCheckPullRequestWorkflows(t *testing.T) {
     types: [closed]
 `)
 
-	workflows := []Workflow{pushOnly, filteredNoSelf, filteredWithSelf, tagOnly, scheduled, manualOnly, branchFiltered, ignoredOnly, ignoredSome, closedOnly}
+	workflows := []Workflow{pushOnly, filteredNoSelf, filteredWithSelf, tagOnly, scheduled, workflowRunOnly, manualOnly, branchFiltered, ignoredOnly, ignoredSome, closedOnly}
 
 	for _, test := range []struct {
 		name         string
@@ -202,6 +208,11 @@ func TestCheckPullRequestWorkflows(t *testing.T) {
 		{
 			name:         "schedule and dispatch workflow is exempt",
 			changedFiles: []string{".github/workflows/fuzz.yml"},
+			wantFlagged:  nil,
+		},
+		{
+			name:         "workflow_run and dispatch workflow is exempt",
+			changedFiles: []string{".github/workflows/after-ci.yml"},
 			wantFlagged:  nil,
 		},
 		{
