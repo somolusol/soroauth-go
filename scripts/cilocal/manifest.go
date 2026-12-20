@@ -76,6 +76,7 @@ type StepSpec struct {
 	Bookkeeping string `json:"bookkeeping,omitempty"`
 }
 
+// UnmarshalJSON rejects unknown JobSpec fields while recording whether skip was present.
 func (s *JobSpec) UnmarshalJSON(data []byte) error {
 	type plain JobSpec
 	var decoded plain
@@ -98,6 +99,7 @@ func (s *JobSpec) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// UnmarshalJSON rejects unknown StepSpec fields while recording whether skip was present.
 func (s *StepSpec) UnmarshalJSON(data []byte) error {
 	type plain StepSpec
 	var decoded plain
